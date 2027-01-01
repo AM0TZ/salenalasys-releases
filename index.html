@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>הצטרפות לניתוח מכירות</title>
+<style>
+:root { --bg: #f3f5fb; --card: #fff; --text: #16204a; --muted: #55608a; --line: #ccd3ea; --main: #12215c; --on: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1a49; --card: #1b2767; --text: #fff; --muted: #c0c8ee; --line: #3d4a9a; --main: #fff100; --on: #12215c; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, "Noto Sans Hebrew", Arial, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); font-size: 15px; }
+ol { list-style: none; margin: 20px 0; padding: 0; }
+li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+li b { display: block; font-size: 18px; margin-bottom: 4px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 12px; border-radius: 12px; border: 2px solid var(--main); background: var(--main); color: var(--on); font: inherit; font-weight: 700; text-decoration: none; width: 100%; cursor: pointer; }
+.btn:focus-visible { outline: 3px solid var(--muted); outline-offset: 2px; }
+.warn { background: var(--card); border: 2px solid #d9534f; border-radius: 14px; padding: 14px 16px; }
+[hidden] { display: none !important; }
+footer { color: var(--muted); font-size: 13px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>הצטרפות לניתוח מכירות</h1>
+  <p class="muted" id="branch"></p>
+  <p class="warn" id="bad" hidden>בקישור הזה חסר קוד ההצטרפות. צריך לפתוח את הקישור המלא שקיבלת, או לבקש קישור חדש.</p>
+  <p class="warn" id="notHere" hidden>האפליקציה עובדת רק בטלפון אנדרואיד. פותחים את אותו קישור בטלפון.</p>
+  <p class="warn" id="need" hidden>האפליקציה עוד לא מותקנת בטלפון. מתחילים משלב 1, וחוזרים לכאן.</p>
+  <ol>
+    <li><b>1. הורדה והתקנה</b>
+      <span class="muted">אחרי ההורדה פותחים את הקובץ. בפעם הראשונה אנדרואיד מבקש לאשר התקנה ממקור זה. אם האפליקציה כבר מותקנת, מדלגים לשלב 2.</span>
+      <a class="btn" id="apk" href="https://github.com/AM0TZ/salenalasys-releases/releases/latest/download/salenalasys.apk">הורדה</a></li>
+    <li id="step2"><b>2. חיבור לסניף</b>
+      <span class="muted">חוזרים לדף הזה ומקישים. הנתונים נכנסים לבד, בלי להקליד סיסמה.</span>
+      <a class="btn" id="open" href="#">פתיחה והגדרה</a></li>
+  </ol>
+  <p class="muted">הקישור אישי לעובדי הסניף. לא להעביר הלאה.</p>
+  <footer>© <span id="y"></span> Amotz CyberNinja. כל הזכויות שמורות<br>הדף לא שומר ולא שולח שום מידע.</footer>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('y').textContent = new Date().getFullYear();
+  // the code stays in this tab only: it is taken out of the address, so it is not left in the browser history
+  var m = /j1\.[A-Za-z0-9_-]{4,400}/.exec(location.hash), code = m ? m[0] : '';
+  try { if (code) sessionStorage.setItem('join', code); else code = sessionStorage.getItem('join') || ''; } catch (e) {}
+  var need = /[?&]need=1/.test(location.search);
+  try { if (location.hash || need) history.replaceState(null, '', location.pathname); } catch (e) {}
+  var android = /Android/i.test(navigator.userAgent);
+  $('notHere').hidden = android;
+  $('need').hidden = !(need && android);
+  $('bad').hidden = !!code;
+  $('step2').hidden = !code;
+  if (!code) return;
+  try {
+    var bin = atob(code.slice(3).replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    var b = JSON.parse(new TextDecoder().decode(u)).b;
+    if (b) $('branch').textContent = 'סניף ' + b;
+  } catch (e) { $('bad').hidden = false; $('step2').hidden = true; return; }
+  $('open').href = 'intent://setup?c=' + code + '#Intent;scheme=salenalasys;package=creative.amotz.salenalasys;S.browser_fallback_url='
+    + encodeURIComponent(location.origin + location.pathname + '?need=1') + ';end';
+})();
+</script>
+</body>
+</html>
